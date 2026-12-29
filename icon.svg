@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Selezione Party Games">
+  <rect width="512" height="512" fill="#101216"/>
+  <rect x="0" y="0" width="256" height="256" fill="#0058A3"/>
+  <rect x="256" y="0" width="256" height="256" fill="#0B6B4F"/>
+  <rect x="0" y="256" width="256" height="256" fill="#D61F2C"/>
+  <rect x="256" y="256" width="256" height="256" fill="#191C22"/>
+  <polygon points="150,74 114,138 144,138 122,188 168,120 138,120" fill="#FFDB00"/>
+  <circle cx="384" cy="128" r="54" fill="#FFD43B" stroke="#0B0D12" stroke-width="10"/>
+  <path d="M358 128l18 18 36-40" fill="none" stroke="#0B6B4F" stroke-width="14" stroke-linecap="square"/>
+  <path d="M118 320h20v128h-20zM138 320h34v22h-34z" fill="#F5F1E8"/>
+  <text x="384" y="408" text-anchor="middle" fill="#FFD43B" font-family="Impact, Arial Black, sans-serif" font-size="96" font-weight="900">PG</text>
+  <rect x="18" y="18" width="476" height="476" fill="none" stroke="#F5F1E8" stroke-width="14"/>
+</svg>
