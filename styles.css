@@ -210,6 +210,8 @@ body {
 }
 
 .section-count {
+  flex-shrink: 0;
+  white-space: nowrap;
   font-family: var(--font-mono);
   font-size: 0.76rem;
   font-weight: 800;
@@ -458,6 +460,7 @@ body {
 .companion-icon {
   position: relative;
   flex: 0 0 88px;
+  width: 88px;
   height: 88px;
   display: grid;
   place-items: center;
@@ -521,6 +524,12 @@ kbd {
 @media (max-width: 780px) {
   .games-grid {
     grid-template-columns: 1fr;
+  }
+
+  .companion-icon {
+    flex: 0 0 auto;
+    width: 88px;
+    height: 88px;
   }
 
   .card-companion {
