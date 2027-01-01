@@ -4,8 +4,8 @@ Ricreazione in italiano del celebre quiz **IKEA or Death**, progettata per esser
 
 ## Gioca online (e installala offline)
 
-- **URL GitHub Pages:** `https://clashofapps.github.io/games/IkeaOrDeathMetal/`
-- **Hub Games:** `https://clashofapps.github.io/games/`
+- **URL GitHub Pages:** `https://games.pizzarcade.it/IkeaOrDeathMetal/`
+- **Hub Games:** `https://games.pizzarcade.it/`
 - Una volta aperta la pagina una prima volta, il **Service Worker** (`sw.js`) salva tutto in cache locale: funziona anche in modalità aereo o senza Wi-Fi.
 - Su Chrome, Edge o Safari puoi anche installarla come **app PWA** nella schermata home.
 

@@ -59,7 +59,7 @@ Questa app fa parte del monorepo [`clashofapps/games`](https://github.com/clasho
 
 1. Su GitHub (repo `clashofapps/games`) vai in **Settings → Pages** e verifica che sotto **Build and deployment → Source** sia selezionato **GitHub Actions**.
 2. In **Settings → Secrets and variables → Actions → Variables**, imposta `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` (pubbliche).
-3. Ogni push su `main` compilerà e pubblicherà automaticamente l'app su `https://clashofapps.github.io/games/Creolingo-companionapp/`.
+3. Ogni push su `main` compilerà e pubblicherà automaticamente l'app su `https://games.pizzarcade.it/Creolingo-companionapp/`.
 
 > **Nota**: sui profili GitHub gratuiti, GitHub Pages richiede che il repository sia **pubblico**.
 

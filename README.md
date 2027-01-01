@@ -2,17 +2,17 @@
 
 Monorepo centrale dei **Party Games** dal vivo per alzata di mano e delle **Companion Apps** da tavolo pubblicati da **clashofapps**.
 
-- **URL Hub:** `https://clashofapps.github.io/games/`
+- **URL Hub:** `https://games.pizzarcade.it/`
 - **Ancore sezioni:** `#party-games` · `#companion-apps`
 
 ## Party Games
 
-1. **[IKEA o Death Metal](https://clashofapps.github.io/games/IkeaOrDeathMetal/)** — *Quiz dal vivo offline*: mobile svedese o band death/black metal reale? ([cartella](./IkeaOrDeathMetal/))
-2. **[VERA o FAKE](https://clashofapps.github.io/games/FakeOrTrueNews/)** — *Quiz dal vivo offline*: notizia vera verificata o fake news? ([cartella](./FakeOrTrueNews/))
+1. **[IKEA o Death Metal](https://games.pizzarcade.it/IkeaOrDeathMetal/)** — *Quiz dal vivo offline*: mobile svedese o band death/black metal reale? ([cartella](./IkeaOrDeathMetal/))
+2. **[VERA o FAKE](https://games.pizzarcade.it/FakeOrTrueNews/)** — *Quiz dal vivo offline*: notizia vera verificata o fake news? ([cartella](./FakeOrTrueNews/))
 
 ## Companion Apps
 
-3. **[Creolingo Companion](https://clashofapps.github.io/games/Creolingo-companionapp/)** — *Companion app da tavolo*: lobby con QR code, gestione turni e dizionario condiviso della tribù. ([cartella](./Creolingo-companionapp/))
+3. **[Creolingo Companion](https://games.pizzarcade.it/Creolingo-companionapp/)** — *Companion app da tavolo*: lobby con QR code, gestione turni e dizionario condiviso della tribù. ([cartella](./Creolingo-companionapp/))
 
 ## Struttura del monorepo
 
