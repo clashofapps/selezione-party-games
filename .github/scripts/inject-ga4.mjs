@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const MEASUREMENT_ID = process.env.GA4_MEASUREMENT_ID || 'G-LQ3ZVFC5WP';
+const SITE_URL = (process.env.SITE_URL || 'https://games.pizzarcade.it').replace(/\/+$/, '');
 const SITE_DIR = path.resolve(process.argv[2] || '_site');
 
 const GA4_SNIPPET = `  <!-- Google tag (gtag.js) -->
@@ -91,6 +92,8 @@ const RETURN_BAR_SNIPPET = `<!-- PizzArcade navigation bar -->
 </nav>
 `;
 
+const pageUrls = [];
+
 function walk(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
@@ -100,6 +103,9 @@ function walk(dir) {
       let html = fs.readFileSync(full, 'utf8');
       const isRootHub = path.resolve(dir) === SITE_DIR;
       let changed = false;
+
+      const relDir = path.relative(SITE_DIR, path.resolve(dir)).split(path.sep).filter(Boolean).join('/');
+      pageUrls.push(relDir ? `${SITE_URL}/${relDir}/` : `${SITE_URL}/`);
 
       if (!html.includes(MEASUREMENT_ID) && !html.includes('googletagmanager.com/gtag/js')) {
         const next = html.replace(/<\/head>/i, `${GA4_SNIPPET}</head>`);
@@ -129,3 +135,22 @@ function walk(dir) {
 }
 
 walk(SITE_DIR);
+
+// Auto-generate sitemap.xml and robots.txt for SEO
+const today = new Date().toISOString().slice(0, 10);
+const uniqueUrls = [...new Set(pageUrls)].sort();
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${uniqueUrls.map((u) => `  <url>\n    <loc>${u}</loc>\n    <lastmod>${today}</lastmod>\n  </url>`).join('\n')}
+</urlset>
+`;
+fs.writeFileSync(path.join(SITE_DIR, 'sitemap.xml'), sitemap, 'utf8');
+console.log(`generated sitemap.xml (${uniqueUrls.length} URLs)`);
+
+const robots = `User-agent: *
+Allow: /
+
+Sitemap: ${SITE_URL}/sitemap.xml
+`;
+fs.writeFileSync(path.join(SITE_DIR, 'robots.txt'), robots, 'utf8');
+console.log('generated robots.txt');

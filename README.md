@@ -34,7 +34,7 @@ Questo repository usa **un unico `.git` nella root**. Ogni nuovo gioco o compani
 2. Aggiungi il passo di copia (o build, se usa Node/Vite) in [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml).
 3. Aggiungi una card in [`index.html`](./index.html) nella sezione `#party-games` oppure `#companion-apps` usando un link relativo (`./NuovoGioco/`).
 4. Aggiorna `CACHE_NAME` in [`sw.js`](./sw.js) se modifichi i file dell'hub.
-5. **Google Analytics (GA4) e barra PizzArcade:** non serve fare nulla! Il workflow ([`.github/scripts/inject-ga4.mjs`](./.github/scripts/inject-ga4.mjs)) inietta automaticamente al deploy sia il tag `G-LQ3ZVFC5WP` sia la barra superiore `← PizzArcade · Games · Awards` in ogni `index.html` dentro `_site/`, lasciando i file sorgente puliti per l'uso offline locale.
+5. **Google Analytics (GA4), barra PizzArcade e SEO (`sitemap.xml` / `robots.txt`):** non serve fare nulla! Il workflow ([`.github/scripts/inject-ga4.mjs`](./.github/scripts/inject-ga4.mjs)) genera automaticamente al deploy `sitemap.xml`, `robots.txt`, il tag `G-LQ3ZVFC5WP` e la barra superiore `← PizzArcade · Games · Awards` per ogni `index.html` dentro `_site/`, lasciando i file sorgente puliti per l'uso offline locale.
 
 ## Caratteristiche dell'hub
 
