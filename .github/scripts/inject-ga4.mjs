@@ -21,17 +21,17 @@ const RETURN_BAR_SNIPPET = `<!-- PizzArcade navigation bar -->
     z-index: 900;
     box-sizing: border-box;
     width: 100%;
-    min-height: 36px;
-    padding: 6px clamp(12px, 3vw, 24px);
+    min-height: 48px;
+    padding: 8px clamp(14px, 3vw, 26px);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 14px;
     background: #090711;
-    border-bottom: 1px solid rgba(229, 184, 92, 0.35);
+    border-bottom: 1.5px solid rgba(229, 184, 92, 0.38);
     font-family: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
-    font-size: 12px;
-    font-weight: 700;
+    font-size: 13.5px;
+    font-weight: 800;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     line-height: 1;
@@ -41,7 +41,7 @@ const RETURN_BAR_SNIPPET = `<!-- PizzArcade navigation bar -->
     text-decoration: none;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     white-space: nowrap;
     transition: color 120ms ease;
   }
@@ -50,6 +50,15 @@ const RETURN_BAR_SNIPPET = `<!-- PizzArcade navigation bar -->
   }
   #pa-return-bar .pa-rb-brand {
     color: #e5b85c;
+    font-size: 14.5px;
+  }
+  #pa-return-bar .pa-rb-logo {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+    image-rendering: pixelated;
+    display: block;
+    flex-shrink: 0;
   }
   #pa-return-bar .pa-rb-links {
     display: inline-flex;
@@ -70,7 +79,10 @@ const RETURN_BAR_SNIPPET = `<!-- PizzArcade navigation bar -->
   }
 </style>
 <nav id="pa-return-bar" aria-label="Navigazione PizzArcade">
-  <a class="pa-rb-brand" href="https://www.pizzarcade.it/">← PizzArcade</a>
+  <a class="pa-rb-brand" href="https://www.pizzarcade.it/">
+    <img class="pa-rb-logo" src="/pizzarcade-logo.png" alt="" width="28" height="28" />
+    <span>← PizzArcade</span>
+  </a>
   <span class="pa-rb-links">
     <a href="https://games.pizzarcade.it/">Games</a>
     <span class="pa-rb-sep" aria-hidden="true">·</span>

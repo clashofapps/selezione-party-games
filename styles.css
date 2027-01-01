@@ -95,16 +95,16 @@ body {
   position: relative;
   z-index: 20;
   width: 100%;
-  min-height: 40px;
-  padding: 8px clamp(16px, 4vw, 32px);
+  min-height: 52px;
+  padding: 9px clamp(16px, 4vw, 32px);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  background: rgba(9, 7, 17, 0.9);
-  border-bottom: 1px solid rgba(229, 184, 92, 0.35);
+  gap: 14px;
+  background: rgba(9, 7, 17, 0.92);
+  border-bottom: 1.5px solid rgba(229, 184, 92, 0.38);
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.9rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -113,6 +113,9 @@ body {
 .pa-topbar a {
   color: var(--ink);
   text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
   white-space: nowrap;
   transition: color 120ms ease;
 }
@@ -123,12 +126,22 @@ body {
 
 .pa-topbar-brand {
   color: var(--pa-gold);
+  font-size: 0.95rem;
+}
+
+.pa-topbar-logo {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  display: block;
+  flex-shrink: 0;
 }
 
 .pa-topbar-links {
   display: inline-flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
 }
 
 .hub-shell {
@@ -136,8 +149,8 @@ body {
   z-index: 10;
   width: 100%;
   max-width: 1060px;
-  min-height: calc(100vh - 40px);
-  min-height: calc(100dvh - 40px);
+  min-height: calc(100vh - 52px);
+  min-height: calc(100dvh - 52px);
   margin: 0 auto;
   padding: clamp(24px, 4vw, 48px) clamp(16px, 4vw, 36px) clamp(24px, 3vw, 36px);
   display: flex;

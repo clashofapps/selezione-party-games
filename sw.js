@@ -1,9 +1,10 @@
-const CACHE_NAME = 'pizzarcade-games-v2';
+const CACHE_NAME = 'pizzarcade-games-v3';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './icon.svg',
+  './pizzarcade-logo.png',
   './manifest.webmanifest'
 ];
 

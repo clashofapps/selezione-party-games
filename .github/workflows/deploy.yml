@@ -43,7 +43,7 @@ jobs:
         run: |
           rm -rf _site
           mkdir -p _site/Creolingo-companionapp _site/FakeOrTrueNews _site/IkeaOrDeathMetal
-          cp index.html styles.css icon.svg manifest.webmanifest sw.js CNAME _site/
+          cp index.html styles.css icon.svg pizzarcade-logo.png manifest.webmanifest sw.js CNAME _site/
           cp -r Creolingo-companionapp/dist/* _site/Creolingo-companionapp/
           cp -r FakeOrTrueNews/* _site/FakeOrTrueNews/
           rm -f _site/FakeOrTrueNews/.gitignore _site/FakeOrTrueNews/README.md
