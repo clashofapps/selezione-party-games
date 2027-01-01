@@ -34,6 +34,7 @@ Questo repository usa **un unico `.git` nella root**. Ogni nuovo gioco o compani
 2. Aggiungi il passo di copia (o build, se usa Node/Vite) in [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml).
 3. Aggiungi una card in [`index.html`](./index.html) nella sezione `#party-games` oppure `#companion-apps` usando un link relativo (`./NuovoGioco/`).
 4. Aggiorna `CACHE_NAME` in [`sw.js`](./sw.js) se modifichi i file dell'hub.
+5. **Google Analytics (GA4):** non serve fare nulla! Il workflow inietta automaticamente il tag `G-LQ3ZVFC5WP` in ogni `index.html` dentro `_site/` in fase di deploy ([`.github/scripts/inject-ga4.mjs`](./.github/scripts/inject-ga4.mjs)), lasciando i file sorgente puliti per l'uso offline locale.
 
 ## Caratteristiche dell'hub
 

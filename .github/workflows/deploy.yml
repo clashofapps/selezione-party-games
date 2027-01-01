@@ -50,6 +50,11 @@ jobs:
           cp -r IkeaOrDeathMetal/* _site/IkeaOrDeathMetal/
           rm -f _site/IkeaOrDeathMetal/.gitignore _site/IkeaOrDeathMetal/README.md
 
+      - name: Inietta tag Google Analytics (GA4) in tutte le pagine
+        run: node .github/scripts/inject-ga4.mjs _site
+        env:
+          GA4_MEASUREMENT_ID: G-LQ3ZVFC5WP
+
       - name: Carica artifact per GitHub Pages
         uses: actions/upload-pages-artifact@v3
         with:
