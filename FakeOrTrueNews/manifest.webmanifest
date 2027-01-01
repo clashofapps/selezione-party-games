@@ -1,0 +1,20 @@
+{
+  "name": "VERA o FAKE — News Quiz",
+  "short_name": "VERA/FAKE",
+  "description": "Quiz dal vivo per alzata di mano, 100% offline: indovina se il titolo è una notizia vera verificata o una fake news.",
+  "lang": "it",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0e1014",
+  "theme_color": "#0e1014",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

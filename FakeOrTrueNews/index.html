@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#101216" />
+  <meta name="description" content="Quiz dal vivo per alzata di mano, 100% offline: indovina se il titolo è una notizia vera verificata o una fake news." />
+  <title>VERA o FAKE — News Quiz dal vivo offline</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="state-intro">
+  <!-- Filtri SVG inline per effetto fotocopia/tabloid (zero asset esterni) -->
+  <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="tabloid-distort" x="-8%" y="-18%" width="116%" height="136%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.025 0.12" numOctaves="2" seed="11" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="3.2" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Effetto grana tipografica, flash reveal e toast intrusione flash -->
+  <div class="grain-layer" aria-hidden="true"></div>
+  <div id="reveal-flash" class="reveal-flash" aria-hidden="true"></div>
+  <div id="particles-layer" class="particles-layer" aria-hidden="true"></div>
+  <div id="intrusion-toast" class="intrusion-toast is-hidden" role="status" aria-live="polite">
+    <span class="intrusion-dot" aria-hidden="true"></span>
+    <span id="intrusion-toast-text">FLASH DI REDAZIONE · ALLERTA BUFALA!</span>
+  </div>
+
+  <!-- ======================== SCHERMATA INTRO ======================== -->
+  <main id="screen-intro" class="screen screen-intro is-active" aria-label="Configurazione partita">
+    <div class="intro-split-bg" aria-hidden="true">
+      <div class="intro-bg-left"></div>
+      <div class="intro-bg-right"></div>
+    </div>
+
+    <div class="intro-shell">
+      <header class="intro-header">
+        <div class="offline-pill">
+          <span class="dot" aria-hidden="true"></span>
+          <span>100% OFFLINE · NESSUNA RETE</span>
+        </div>
+
+        <h1 class="brand-lockup" aria-label="VERA o FAKE NEWS">
+          <span class="brand-true">VERA</span>
+          <span class="brand-or">o</span>
+          <span class="brand-fake">FAKE<br />NEWS</span>
+        </h1>
+
+        <p class="intro-tagline">
+          Alzate la mano: è una notizia vera e verificata o una fake news da prima pagina?
+        </p>
+      </header>
+
+      <section class="setup-panel" aria-label="Opzioni partita">
+        <div class="setup-grid">
+          <div class="setup-group">
+            <span class="setup-label">Notizie nel round</span>
+            <div class="chip-row" role="group" aria-label="Numero di notizie">
+              <button type="button" class="chip" data-option="count" data-value="10">10</button>
+              <button type="button" class="chip is-selected" data-option="count" data-value="16">16</button>
+              <button type="button" class="chip" data-option="count" data-value="20">20</button>
+              <button type="button" class="chip" data-option="count" data-value="30">30</button>
+              <button type="button" class="chip" data-option="count" data-value="68">68</button>
+            </div>
+          </div>
+
+          <div class="setup-group">
+            <span class="setup-label">Difficoltà</span>
+            <div class="chip-row" role="group" aria-label="Difficoltà">
+              <button type="button" class="chip is-selected" data-option="difficulty" data-value="mixed">Mista</button>
+              <button type="button" class="chip" data-option="difficulty" data-value="classic">Classica</button>
+              <button type="button" class="chip" data-option="difficulty" data-value="hard">Difficile</button>
+            </div>
+          </div>
+
+          <div class="setup-group">
+            <span class="setup-label">Modalità</span>
+            <div class="chip-row" role="group" aria-label="Modalità di gioco">
+              <button type="button" class="chip is-selected" data-option="mode" data-value="hands">Alzata di mano</button>
+              <button type="button" class="chip" data-option="mode" data-value="solo">Quiz rapido</button>
+            </div>
+          </div>
+
+          <div class="setup-group">
+            <span class="setup-label">Stile titolo</span>
+            <div class="chip-row" role="group" aria-label="Stile tipografico del titolo">
+              <button type="button" class="chip is-selected" data-option="tabloidStyle" data-value="false">Pulito</button>
+              <button type="button" class="chip" data-option="tabloidStyle" data-value="true">Tabloid!</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="setup-actions">
+          <button type="button" id="btn-start" class="btn-start">
+            <span>VAI IN ONDA</span>
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="square" />
+            </svg>
+          </button>
+
+          <div class="intro-secondary-row">
+            <button type="button" id="btn-intro-music" class="btn-ghost">Jazz da Edicola: ON</button>
+            <button type="button" id="btn-intro-sound" class="btn-ghost">Audio: ON</button>
+            <button type="button" id="btn-intro-shortcuts" class="btn-ghost">Tasti presentatore</button>
+          </div>
+        </div>
+      </section>
+
+      <footer class="intro-footer">
+        <span><strong>34 news vere</strong> + <strong>34 fake news</strong> · Audio CC BY locale: Kevin MacLeod · Stinger broadcast Web Audio</span>
+      </footer>
+    </div>
+  </main>
+
+  <!-- ======================== SCHERMATA GIOCO ======================== -->
+  <section id="screen-game" class="screen screen-game" aria-label="Palco del quiz" aria-hidden="true">
+    <div class="game-progress-track" aria-hidden="true">
+      <div id="progress-fill" class="game-progress-fill"></div>
+    </div>
+
+    <header class="game-hud">
+      <div class="hud-left">
+        <div class="counter-badge" id="round-counter">01 / 16</div>
+        <div class="score-pill" id="score-pill" title="Risposte indovinate e sbagliate">
+          <span class="score-label" id="score-label">Sala</span>
+          <span class="score-ok" id="score-correct">0</span>
+          <span class="score-sep">/</span>
+          <span class="score-ko" id="score-wrong">0</span>
+        </div>
+      </div>
+
+      <div class="hud-controls" role="toolbar" aria-label="Controlli presentatore">
+        <button type="button" id="btn-timer" class="hud-btn" title="Avvia/ferma timer 10s (T)" aria-label="Timer 10 secondi">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <circle cx="12" cy="13" r="8" />
+            <path d="M12 9v4l2.5 2M9 2h6" stroke-linecap="square" />
+          </svg>
+          <span id="timer-readout">10s</span>
+        </button>
+
+        <button type="button" id="btn-hands-toggle" class="hud-btn" title="Apri contatore mani (M)" aria-label="Conta mani" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M8 11V5a1.5 1.5 0 0 1 3 0v5M11 10V4a1.5 1.5 0 0 1 3 0v6M14 10V5a1.5 1.5 0 0 1 3 0v7M17 11v-2a1.5 1.5 0 0 1 3 0v5a6 6 0 0 1-6 6h-2a6 6 0 0 1-6-6v-3a1.5 1.5 0 0 1 3 0" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span class="hud-text">Mani</span>
+        </button>
+
+        <button type="button" id="btn-font" class="hud-btn" title="Alterna stile Pulito / Tabloid! (G)" aria-label="Stile titolo" aria-pressed="false">
+          <span class="hud-mono">AA</span>
+        </button>
+
+        <button type="button" id="btn-blackout" class="hud-btn" title="Schermo nero suspense (B)" aria-label="Schermo suspense">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="14" rx="2" />
+            <path d="M7 12h10" stroke-linecap="square" />
+          </svg>
+        </button>
+
+        <button type="button" id="btn-music" class="hud-btn" title="Attiva/disattiva Jazz da Edicola (L)" aria-label="Jazz da Edicola" aria-pressed="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M9 18V6l11-2v12" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="6.5" cy="18" r="2.5" />
+            <circle cx="17.5" cy="16" r="2.5" />
+          </svg>
+          <span class="hud-text">Jazz</span>
+        </button>
+
+        <button type="button" id="btn-sound" class="hud-btn" title="Attiva/disattiva audio (S)" aria-label="Audio">
+          <svg id="icon-sound-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M11 5L6 9H3v6h3l5 4V5z" stroke-linejoin="round" />
+            <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" stroke-linecap="round" />
+          </svg>
+          <svg id="icon-sound-off" class="is-hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M11 5L6 9H3v6h3l5 4V5z" stroke-linejoin="round" />
+            <path d="M16 9l5 6M21 9l-5 6" stroke-linecap="round" />
+          </svg>
+        </button>
+
+        <button type="button" id="btn-fullscreen" class="hud-btn" title="Schermo intero (F)" aria-label="Schermo intero">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke-linecap="square" />
+          </svg>
+        </button>
+
+        <button type="button" id="btn-shortcuts" class="hud-btn" title="Scorciatoie tastiera (?)" aria-label="Scorciatoie">
+          <span class="hud-mono">?</span>
+        </button>
+
+        <button type="button" id="btn-quit" class="hud-btn hud-btn-quit" title="Torna al menu" aria-label="Esci dal round">
+          <span class="hud-text">Esci</span>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" stroke-linecap="square" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Fase DOMANDA -->
+    <div id="phase-question" class="stage-phase is-active">
+      <div class="question-top-cue">
+        <span id="cue-badge" class="cue-badge">ALZATE LA MANO</span>
+        <span id="category-tag" class="category-tag">MONDO</span>
+        <span id="difficulty-tag" class="difficulty-tag">MISTA</span>
+      </div>
+
+      <div id="headline-stage" class="headline-stage">
+        <div id="tabloid-ribbon" class="tabloid-ribbon is-hidden" aria-hidden="true">ULTIM'ORA · CLAMOROSO · NON CI CREDERETE</div>
+        <h2 id="mystery-headline" class="mystery-headline" aria-live="polite">
+          Un comune calabrese firma un'ordinanza che vieta ai cittadini di ammalarsi
+        </h2>
+      </div>
+
+      <div class="timer-bar-wrap" id="timer-bar-wrap" aria-hidden="true">
+        <div id="timer-bar-fill" class="timer-bar-fill"></div>
+      </div>
+
+      <div class="vote-grid">
+        <button type="button" id="btn-vote-true" class="vote-card vote-true">
+          <span class="vote-key" aria-hidden="true">←</span>
+          <span class="vote-icon" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="44" height="44" fill="none">
+              <circle cx="32" cy="32" r="24" fill="#FFD43B" stroke="#0B0D12" stroke-width="4" />
+              <path d="M21 32l8 8 15-17" stroke="#0B6B4F" stroke-width="6.5" stroke-linecap="square" stroke-linejoin="miter" />
+            </svg>
+          </span>
+          <span class="vote-text">
+            <span class="vote-title">VERA</span>
+            <span class="vote-sub">Notizia verificata</span>
+          </span>
+        </button>
+
+        <button type="button" id="btn-vote-fake" class="vote-card vote-fake">
+          <span class="vote-key" aria-hidden="true">→</span>
+          <span class="vote-icon" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="44" height="44" fill="none">
+              <polygon points="32,6 58,54 6,54" fill="#D61F2C" stroke="#FBF7EE" stroke-width="4" stroke-linejoin="round" />
+              <path d="M32 22v16M32 45v3" stroke="#FBF7EE" stroke-width="5.5" stroke-linecap="square" />
+            </svg>
+          </span>
+          <span class="vote-text">
+            <span class="vote-title">FAKE NEWS</span>
+            <span class="vote-sub">Bufala o satira</span>
+          </span>
+        </button>
+      </div>
+
+      <!-- Contatore mani (visibile su richiesta con tasto M o icona Mani) -->
+      <div id="hand-tally-panel" class="hand-tally-panel is-hidden" aria-label="Contatore mani della sala">
+        <div class="tally-row">
+          <div class="tally-side tally-true">
+            <span class="tally-name">VERA</span>
+            <button type="button" class="tally-btn" data-tally="true" data-delta="-1" aria-label="Togli 1 mano VERA">−</button>
+            <strong id="tally-true-count" class="tally-num">0</strong>
+            <button type="button" class="tally-btn" data-tally="true" data-delta="1" aria-label="Aggiungi 1 mano VERA">+</button>
+            <button type="button" class="tally-btn tally-plus5" data-tally="true" data-delta="5" aria-label="Aggiungi 5 mani VERA">+5</button>
+          </div>
+
+          <button type="button" id="btn-tally-commit" class="btn-tally-commit">
+            RIVELA CON QUESTO VOTO
+          </button>
+
+          <div class="tally-side tally-fake">
+            <button type="button" class="tally-btn tally-plus5" data-tally="fake" data-delta="5" aria-label="Aggiungi 5 mani FAKE">+5</button>
+            <button type="button" class="tally-btn" data-tally="fake" data-delta="-1" aria-label="Togli 1 mano FAKE">−</button>
+            <strong id="tally-fake-count" class="tally-num">0</strong>
+            <button type="button" class="tally-btn" data-tally="fake" data-delta="1" aria-label="Aggiungi 1 mano FAKE">+</button>
+            <span class="tally-name">FAKE</span>
+          </div>
+        </div>
+
+        <div class="tally-bar" aria-hidden="true">
+          <div id="tally-bar-true" class="tally-bar-true" style="width: 50%"></div>
+          <div id="tally-bar-fake" class="tally-bar-fake" style="width: 50%"></div>
+        </div>
+        <div class="tally-meta">
+          <span id="tally-true-pct">0 mani · 0%</span>
+          <button type="button" id="btn-tally-reset" class="tally-reset">Azzera</button>
+          <span id="tally-fake-pct">0 mani · 0%</span>
+        </div>
+      </div>
+
+      <div id="hands-reveal-row" class="hands-reveal-row">
+        <button type="button" id="btn-reveal-neutral" class="btn-reveal-neutral">
+          RIVELA SENZA VOTO <kbd>Spazio</kbd>
+        </button>
+      </div>
+    </div>
+
+    <!-- Fase RIVELAZIONE -->
+    <div id="phase-reveal" class="stage-phase" aria-live="polite">
+      <div id="verdict-banner" class="verdict-banner">È UNA NOTIZIA VERA!</div>
+
+      <article id="reveal-card" class="reveal-card">
+        <div class="reveal-card-top">
+          <span id="reveal-badge" class="reveal-badge">VERIFICATA</span>
+          <span id="reveal-origin" class="reveal-origin">Italia · 2015</span>
+        </div>
+
+        <div class="reveal-card-body">
+          <div id="reveal-art" class="reveal-art" aria-hidden="true"></div>
+          <div class="reveal-copy">
+            <h2 id="reveal-headline" class="reveal-headline">Titolo della notizia</h2>
+            <p id="reveal-label" class="reveal-label">Cronaca · Fact-check confermato</p>
+            <p id="reveal-fact" class="reveal-fact"></p>
+            <div id="reveal-bonus" class="reveal-bonus is-hidden" role="note">
+              <span id="reveal-bonus-tag" class="bonus-tag">CASO LEGGENDARIO!</span>
+              <span id="reveal-bonus-text"></span>
+            </div>
+            <div class="reveal-meta-row">
+              <span id="reveal-meta" class="reveal-meta">FONTE: ARCHIVIO</span>
+              <span id="reveal-tally-summary" class="reveal-tally-summary is-hidden"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="reveal-card-footer" aria-hidden="true">
+          <span id="reveal-footer-left">EDIZIONE VERIFICATA · ARCHIVIO FACT-CHECK</span>
+          <span class="reveal-barcode" id="reveal-barcode"></span>
+        </div>
+      </article>
+
+      <div class="reveal-actions">
+        <div id="manual-grade-row" class="manual-grade-row is-hidden" role="group" aria-label="Segna il risultato della sala">
+          <span class="manual-grade-label">La sala:</span>
+          <button type="button" id="btn-mark-correct" class="btn-grade btn-grade-ok">
+            ✓ Ha indovinato <kbd>C</kbd>
+          </button>
+          <button type="button" id="btn-mark-wrong" class="btn-grade btn-grade-ko">
+            ✗ Ha sbagliato <kbd>X</kbd>
+          </button>
+        </div>
+
+        <div class="reveal-nav-row">
+          <button type="button" id="btn-replay-sound" class="btn-ghost-stage" title="Riascolta effetto (R)">
+            ♫ Riascolta
+          </button>
+          <button type="button" id="btn-next" class="btn-next">
+            <span id="btn-next-label">PROSSIMA NOTIZIA</span>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="square" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================== SCHERMATA RIEPILOGO ======================== -->
+  <section id="screen-summary" class="screen screen-summary" aria-label="Risultato finale" aria-hidden="true">
+    <div class="summary-shell">
+      <header class="summary-header">
+        <div class="summary-kicker">EDIZIONE STRAORDINARIA · VERDETTO FINALE</div>
+        <div class="summary-score-row">
+          <div class="summary-big-score" id="summary-score">12 / 16</div>
+          <div class="summary-pct" id="summary-pct">75%</div>
+        </div>
+        <h2 class="summary-rank" id="summary-rank">CAPOREDATTORI ANTI-BUFALA</h2>
+        <p class="summary-subtitle" id="summary-subtitle"></p>
+        <p class="summary-note" id="summary-note"></p>
+      </header>
+
+      <div class="summary-actions">
+        <button type="button" id="btn-play-again" class="btn-start">NUOVA EDIZIONE</button>
+        <button type="button" id="btn-replay-same" class="btn-ghost">RIPETI STESSE NOTIZIE</button>
+        <button type="button" id="btn-back-menu" class="btn-ghost">TORNA AL MENU</button>
+      </div>
+
+      <div class="summary-filter-row" role="group" aria-label="Filtra riepilogo">
+        <button type="button" class="chip is-selected" data-filter="all">Tutte</button>
+        <button type="button" class="chip" data-filter="true">Solo Vere</button>
+        <button type="button" class="chip" data-filter="fake">Solo Fake</button>
+        <button type="button" class="chip" data-filter="wrong">Sbagliate</button>
+      </div>
+
+      <div id="summary-list" class="summary-list"></div>
+    </div>
+  </section>
+
+  <!-- ======================== OVERLAY SUSPENSE / BLACKOUT ======================== -->
+  <div id="blackout-overlay" class="blackout-overlay" aria-hidden="true">
+    <div class="blackout-content">
+      <div class="blackout-word">PRONTI?</div>
+      <div class="blackout-hint">Premi <kbd>B</kbd>, <kbd>Esc</kbd> o fai clic per tornare in onda</div>
+    </div>
+  </div>
+
+  <!-- ======================== MODALE SCORCIATOIE ======================== -->
+  <div id="shortcuts-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="shortcuts-title">Tasti del presentatore</h3>
+        <button type="button" id="btn-close-shortcuts" class="modal-close" aria-label="Chiudi">×</button>
+      </div>
+      <ul class="shortcuts-list">
+        <li><span>Voto maggioranza VERA</span><span><kbd>←</kbd> <kbd>A</kbd> <kbd>1</kbd></span></li>
+        <li><span>Voto maggioranza FAKE NEWS</span><span><kbd>→</kbd> <kbd>D</kbd> <kbd>2</kbd></span></li>
+        <li><span>Rivela senza voto / Prossima</span><span><kbd>Spazio</kbd> / <kbd>Invio</kbd></span></li>
+        <li><span>Segna sala OK / KO (dopo il reveal)</span><span><kbd>C</kbd> / <kbd>X</kbd></span></li>
+        <li><span>Mostra / nascondi contatore mani</span><span><kbd>M</kbd></span></li>
+        <li><span>Avvia / ferma timer 10s</span><span><kbd>T</kbd></span></li>
+        <li><span>Stile titolo Pulito / Tabloid!</span><span><kbd>G</kbd></span></li>
+        <li><span>Schermo nero suspense</span><span><kbd>B</kbd></span></li>
+        <li><span>Riascolta jingle / allarme</span><span><kbd>R</kbd></span></li>
+        <li><span>Jazz da Edicola ON / OFF</span><span><kbd>L</kbd></span></li>
+        <li><span>Test intrusione FLASH FAKE a sorpresa</span><span><kbd>J</kbd></span></li>
+        <li><span>Audio generale ON / OFF</span><span><kbd>S</kbd></span></li>
+        <li><span>Schermo intero</span><span><kbd>F</kbd></span></li>
+      </ul>
+    </div>
+  </div>
+
+  <script src="./data.js"></script>
+  <script src="./audio.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
