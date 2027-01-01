@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#111216" />
+  <meta name="description" content="Quiz dal vivo per alzata di mano, 100% offline: indovina se il nome è un mobile IKEA o una band death/black metal." />
+  <title>IKEA o Death Metal — Quiz dal vivo offline</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="state-intro">
+  <!-- Filtri SVG inline per distorsione logo metal e grana carta (zero asset esterni) -->
+  <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="metal-distort" x="-12%" y="-25%" width="124%" height="150%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.032 0.14" numOctaves="3" seed="7" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="7" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Effetto grana tipografica e flash reveal -->
+  <div class="grain-layer" aria-hidden="true"></div>
+  <div id="reveal-flash" class="reveal-flash" aria-hidden="true"></div>
+  <div id="particles-layer" class="particles-layer" aria-hidden="true"></div>
+
+  <!-- ======================== SCHERMATA INTRO ======================== -->
+  <main id="screen-intro" class="screen screen-intro is-active" aria-label="Configurazione partita">
+    <div class="intro-split-bg" aria-hidden="true">
+      <div class="intro-bg-left"></div>
+      <div class="intro-bg-right"></div>
+    </div>
+
+    <div class="intro-shell">
+      <header class="intro-header">
+        <div class="offline-pill">
+          <span class="dot" aria-hidden="true"></span>
+          <span>100% OFFLINE · NESSUNA RETE</span>
+        </div>
+
+        <h1 class="brand-lockup" aria-label="IKEA o Death Metal">
+          <span class="brand-ikea">IKEA</span>
+          <span class="brand-or">o</span>
+          <span class="brand-metal">DEATH<br />METAL</span>
+        </h1>
+
+        <p class="intro-tagline">
+          Alzate la mano: è un mobile svedese da montare con la brugola o una band estrema?
+        </p>
+      </header>
+
+      <section class="setup-panel" aria-label="Opzioni partita">
+        <div class="setup-grid">
+          <div class="setup-group">
+            <span class="setup-label">Parole nel round</span>
+            <div class="chip-row" role="group" aria-label="Numero di parole">
+              <button type="button" class="chip" data-option="count" data-value="10">10</button>
+              <button type="button" class="chip is-selected" data-option="count" data-value="16">16</button>
+              <button type="button" class="chip" data-option="count" data-value="20">20</button>
+              <button type="button" class="chip" data-option="count" data-value="30">30</button>
+              <button type="button" class="chip" data-option="count" data-value="68">68</button>
+            </div>
+          </div>
+
+          <div class="setup-group">
+            <span class="setup-label">Difficoltà</span>
+            <div class="chip-row" role="group" aria-label="Difficoltà">
+              <button type="button" class="chip is-selected" data-option="difficulty" data-value="mixed">Mista</button>
+              <button type="button" class="chip" data-option="difficulty" data-value="classic">Classica</button>
+              <button type="button" class="chip" data-option="difficulty" data-value="hard">Difficile</button>
+            </div>
+          </div>
+
+          <div class="setup-group">
+            <span class="setup-label">Modalità</span>
+            <div class="chip-row" role="group" aria-label="Modalità di gioco">
+              <button type="button" class="chip is-selected" data-option="mode" data-value="hands">Alzata di mano</button>
+              <button type="button" class="chip" data-option="mode" data-value="solo">Quiz rapido</button>
+            </div>
+          </div>
+
+          <div class="setup-group">
+            <span class="setup-label">Stile parola</span>
+            <div class="chip-row" role="group" aria-label="Stile tipografico della parola">
+              <button type="button" class="chip is-selected" data-option="brutalFont" data-value="false">Pulito</button>
+              <button type="button" class="chip" data-option="brutalFont" data-value="true">Brutal SVG</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="setup-actions">
+          <button type="button" id="btn-start" class="btn-start">
+            <span>INIZIA LO SHOW</span>
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="square" />
+            </svg>
+          </button>
+
+          <div class="intro-secondary-row">
+            <button type="button" id="btn-intro-music" class="btn-ghost">Café Jazz: ON</button>
+            <button type="button" id="btn-intro-sound" class="btn-ghost">Audio: ON</button>
+            <button type="button" id="btn-intro-shortcuts" class="btn-ghost">Tasti presentatore</button>
+          </div>
+        </div>
+      </section>
+
+      <footer class="intro-footer">
+        <span><strong>34 mobili IKEA</strong> + <strong>34 band Metal</strong> · Audio CC BY locale: Kevin MacLeod &amp; David Fau Casquel</span>
+      </footer>
+    </div>
+  </main>
+
+  <!-- ======================== SCHERMATA GIOCO ======================== -->
+  <section id="screen-game" class="screen screen-game" aria-label="Palco del quiz" aria-hidden="true">
+    <div class="game-progress-track" aria-hidden="true">
+      <div id="progress-fill" class="game-progress-fill"></div>
+    </div>
+
+    <header class="game-hud">
+      <div class="hud-left">
+        <div class="counter-badge" id="round-counter">01 / 16</div>
+        <div class="score-pill" id="score-pill" title="Risposte indovinate e sbagliate">
+          <span class="score-label" id="score-label">Sala</span>
+          <span class="score-ok" id="score-correct">0</span>
+          <span class="score-sep">/</span>
+          <span class="score-ko" id="score-wrong">0</span>
+        </div>
+      </div>
+
+      <div class="hud-controls" role="toolbar" aria-label="Controlli presentatore">
+        <button type="button" id="btn-timer" class="hud-btn" title="Avvia/ferma timer 10s (T)" aria-label="Timer 10 secondi">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <circle cx="12" cy="13" r="8" />
+            <path d="M12 9v4l2.5 2M9 2h6" stroke-linecap="square" />
+          </svg>
+          <span id="timer-readout">10s</span>
+        </button>
+
+        <button type="button" id="btn-hands-toggle" class="hud-btn" title="Apri contatore mani (M)" aria-label="Conta mani" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M8 11V5a1.5 1.5 0 0 1 3 0v5M11 10V4a1.5 1.5 0 0 1 3 0v6M14 10V5a1.5 1.5 0 0 1 3 0v7M17 11v-2a1.5 1.5 0 0 1 3 0v5a6 6 0 0 1-6 6h-2a6 6 0 0 1-6-6v-3a1.5 1.5 0 0 1 3 0" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span class="hud-text">Mani</span>
+        </button>
+
+        <button type="button" id="btn-font" class="hud-btn" title="Cambia font parola (G)" aria-label="Distorsione font">
+          <span class="hud-mono">AA</span>
+        </button>
+
+        <button type="button" id="btn-blackout" class="hud-btn" title="Schermo nero suspense (B)" aria-label="Schermo suspense">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="14" rx="2" />
+            <path d="M7 12h10" stroke-linecap="square" />
+          </svg>
+        </button>
+
+        <button type="button" id="btn-music" class="hud-btn" title="Attiva/disattiva IKEA Café Jazz & ambience (L)" aria-label="IKEA Café Jazz" aria-pressed="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M9 18V6l11-2v12" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="6.5" cy="18" r="2.5" />
+            <circle cx="17.5" cy="16" r="2.5" />
+          </svg>
+          <span class="hud-text">Jazz</span>
+        </button>
+
+        <button type="button" id="btn-sound" class="hud-btn" title="Attiva/disattiva audio (S)" aria-label="Audio">
+          <svg id="icon-sound-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M11 5L6 9H3v6h3l5 4V5z" stroke-linejoin="round" />
+            <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" stroke-linecap="round" />
+          </svg>
+          <svg id="icon-sound-off" class="is-hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M11 5L6 9H3v6h3l5 4V5z" stroke-linejoin="round" />
+            <path d="M16 9l5 6M21 9l-5 6" stroke-linecap="round" />
+          </svg>
+        </button>
+
+        <button type="button" id="btn-fullscreen" class="hud-btn" title="Schermo intero (F)" aria-label="Schermo intero">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke-linecap="square" />
+          </svg>
+        </button>
+
+        <button type="button" id="btn-shortcuts" class="hud-btn" title="Scorciatoie tastiera (?)" aria-label="Scorciatoie">
+          <span class="hud-mono">?</span>
+        </button>
+
+        <button type="button" id="btn-quit" class="hud-btn hud-btn-quit" title="Torna al menu" aria-label="Esci dal round">
+          <span class="hud-text">Esci</span>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" stroke-linecap="square" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Fase DOMANDA -->
+    <div id="phase-question" class="stage-phase is-active">
+      <div class="question-top-cue">
+        <span id="cue-badge" class="cue-badge">ALZATE LA MANO</span>
+        <span id="difficulty-tag" class="difficulty-tag">MISTA</span>
+      </div>
+
+      <div class="word-stage">
+        <div id="mystery-word" class="mystery-word" aria-live="polite">VITTSJÖ</div>
+      </div>
+
+      <div class="timer-bar-wrap" id="timer-bar-wrap" aria-hidden="true">
+        <div id="timer-bar-fill" class="timer-bar-fill"></div>
+      </div>
+
+      <div class="vote-grid">
+        <button type="button" id="btn-vote-ikea" class="vote-card vote-ikea">
+          <span class="vote-key" aria-hidden="true">←</span>
+          <span class="vote-icon" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="44" height="44" fill="none">
+              <path d="M16 14h32v12H28v26H16V14z" fill="#FFDB00" stroke="#0B0B0D" stroke-width="4" stroke-linejoin="round" />
+              <rect x="44" y="14" width="8" height="12" fill="#FFFFFF" stroke="#0B0B0D" stroke-width="3" />
+            </svg>
+          </span>
+          <span class="vote-text">
+            <span class="vote-title">IKEA</span>
+            <span class="vote-sub">Mobile svedese</span>
+          </span>
+        </button>
+
+        <button type="button" id="btn-vote-metal" class="vote-card vote-metal">
+          <span class="vote-key" aria-hidden="true">→</span>
+          <span class="vote-icon" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="44" height="44" fill="none">
+              <path d="M36 8L20 34h14l-6 22 18-28H32l4-20z" fill="#D11A2A" stroke="#F4F1EA" stroke-width="3.5" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <span class="vote-text">
+            <span class="vote-title">DEATH METAL</span>
+            <span class="vote-sub">Band estrema</span>
+          </span>
+        </button>
+      </div>
+
+      <!-- Contatore mani (visibile su richiesta con tasto M o icona Mani) -->
+      <div id="hand-tally-panel" class="hand-tally-panel is-hidden" aria-label="Contatore mani della sala">
+        <div class="tally-row">
+          <div class="tally-side tally-ikea">
+            <span class="tally-name">IKEA</span>
+            <button type="button" class="tally-btn" data-tally="ikea" data-delta="-1" aria-label="Togli 1 mano IKEA">−</button>
+            <strong id="tally-ikea-count" class="tally-num">0</strong>
+            <button type="button" class="tally-btn" data-tally="ikea" data-delta="1" aria-label="Aggiungi 1 mano IKEA">+</button>
+            <button type="button" class="tally-btn tally-plus5" data-tally="ikea" data-delta="5" aria-label="Aggiungi 5 mani IKEA">+5</button>
+          </div>
+
+          <button type="button" id="btn-tally-commit" class="btn-tally-commit">
+            RIVELA CON QUESTO VOTO
+          </button>
+
+          <div class="tally-side tally-metal">
+            <button type="button" class="tally-btn tally-plus5" data-tally="metal" data-delta="5" aria-label="Aggiungi 5 mani Death Metal">+5</button>
+            <button type="button" class="tally-btn" data-tally="metal" data-delta="-1" aria-label="Togli 1 mano Death Metal">−</button>
+            <strong id="tally-metal-count" class="tally-num">0</strong>
+            <button type="button" class="tally-btn" data-tally="metal" data-delta="1" aria-label="Aggiungi 1 mano Death Metal">+</button>
+            <span class="tally-name">METAL</span>
+          </div>
+        </div>
+
+        <div class="tally-bar" aria-hidden="true">
+          <div id="tally-bar-ikea" class="tally-bar-ikea" style="width: 50%"></div>
+          <div id="tally-bar-metal" class="tally-bar-metal" style="width: 50%"></div>
+        </div>
+        <div class="tally-meta">
+          <span id="tally-ikea-pct">0 mani · 0%</span>
+          <button type="button" id="btn-tally-reset" class="tally-reset">Azzera</button>
+          <span id="tally-metal-pct">0 mani · 0%</span>
+        </div>
+      </div>
+
+      <div id="hands-reveal-row" class="hands-reveal-row">
+        <button type="button" id="btn-reveal-neutral" class="btn-reveal-neutral">
+          RIVELA SENZA VOTO <kbd>Spazio</kbd>
+        </button>
+      </div>
+    </div>
+
+    <!-- Fase RIVELAZIONE -->
+    <div id="phase-reveal" class="stage-phase" aria-live="polite">
+      <div id="verdict-banner" class="verdict-banner">È UN MOBILE IKEA!</div>
+
+      <article id="reveal-card" class="reveal-card">
+        <div class="reveal-card-top">
+          <span id="reveal-badge" class="reveal-badge">IKEA</span>
+          <span id="reveal-origin" class="reveal-origin">Catalogo IKEA · Soggiorno</span>
+        </div>
+
+        <div class="reveal-card-body">
+          <div id="reveal-art" class="reveal-art" aria-hidden="true"></div>
+          <div class="reveal-copy">
+            <h2 id="reveal-word" class="reveal-word">VITTSJÖ</h2>
+            <p id="reveal-label" class="reveal-label">Scaffale e tavolo porta-laptop</p>
+            <p id="reveal-fact" class="reveal-fact"></p>
+            <div id="reveal-nanowar" class="reveal-nanowar is-hidden" role="note">
+              <span class="nanowar-tag">VALHALLELUJA!</span>
+              <span id="reveal-nanowar-text"></span>
+            </div>
+            <div class="reveal-meta-row">
+              <span id="reveal-meta" class="reveal-meta">VETRO: TEMPERATO</span>
+              <span id="reveal-tally-summary" class="reveal-tally-summary is-hidden"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="reveal-card-footer" aria-hidden="true">
+          <span id="reveal-footer-left">ISTRUZIONI DI MONTAGGIO</span>
+          <span class="reveal-barcode" id="reveal-barcode"></span>
+        </div>
+      </article>
+
+      <div class="reveal-actions">
+        <div id="manual-grade-row" class="manual-grade-row is-hidden" role="group" aria-label="Segna il risultato della sala">
+          <span class="manual-grade-label">La sala:</span>
+          <button type="button" id="btn-mark-correct" class="btn-grade btn-grade-ok">
+            ✓ Ha indovinato <kbd>C</kbd>
+          </button>
+          <button type="button" id="btn-mark-wrong" class="btn-grade btn-grade-ko">
+            ✗ Ha sbagliato <kbd>X</kbd>
+          </button>
+        </div>
+
+        <div class="reveal-nav-row">
+          <button type="button" id="btn-replay-sound" class="btn-ghost-stage" title="Riascolta effetto (R)">
+            ♫ Riascolta
+          </button>
+          <button type="button" id="btn-next" class="btn-next">
+            <span id="btn-next-label">PROSSIMA PAROLA</span>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="square" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================== SCHERMATA RIEPILOGO ======================== -->
+  <section id="screen-summary" class="screen screen-summary" aria-label="Risultato finale" aria-hidden="true">
+    <div class="summary-shell">
+      <header class="summary-header">
+        <div class="summary-kicker">VERDETTO FINALE</div>
+        <div class="summary-score-row">
+          <div class="summary-big-score" id="summary-score">12 / 16</div>
+          <div class="summary-pct" id="summary-pct">75%</div>
+        </div>
+        <h2 class="summary-rank" id="summary-rank">ESPERTI DI DIERESI</h2>
+        <p class="summary-subtitle" id="summary-subtitle"></p>
+        <p class="summary-note" id="summary-note"></p>
+      </header>
+
+      <div class="summary-actions">
+        <button type="button" id="btn-play-again" class="btn-start">NUOVA PARTITA</button>
+        <button type="button" id="btn-replay-same" class="btn-ghost">RIPETI STESSE PAROLE</button>
+        <button type="button" id="btn-back-menu" class="btn-ghost">TORNA AL MENU</button>
+      </div>
+
+      <div class="summary-filter-row" role="group" aria-label="Filtra riepilogo">
+        <button type="button" class="chip is-selected" data-filter="all">Tutte</button>
+        <button type="button" class="chip" data-filter="ikea">Solo IKEA</button>
+        <button type="button" class="chip" data-filter="metal">Solo Death Metal</button>
+        <button type="button" class="chip" data-filter="wrong">Sbagliate</button>
+      </div>
+
+      <div id="summary-list" class="summary-list"></div>
+    </div>
+  </section>
+
+  <!-- ======================== OVERLAY SUSPENSE / BLACKOUT ======================== -->
+  <div id="blackout-overlay" class="blackout-overlay" aria-hidden="true">
+    <div class="blackout-content">
+      <div class="blackout-word">PRONTI?</div>
+      <div class="blackout-hint">Premi <kbd>B</kbd>, <kbd>Esc</kbd> o fai clic per tornare al palco</div>
+    </div>
+  </div>
+
+  <!-- ======================== MODALE SCORCIATOIE ======================== -->
+  <div id="shortcuts-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="shortcuts-title">Tasti del presentatore</h3>
+        <button type="button" id="btn-close-shortcuts" class="modal-close" aria-label="Chiudi">×</button>
+      </div>
+      <ul class="shortcuts-list">
+        <li><span>Voto maggioranza IKEA</span><span><kbd>←</kbd> <kbd>A</kbd> <kbd>1</kbd></span></li>
+        <li><span>Voto maggioranza Death Metal</span><span><kbd>→</kbd> <kbd>D</kbd> <kbd>2</kbd></span></li>
+        <li><span>Rivela senza voto / Prossima</span><span><kbd>Spazio</kbd> / <kbd>Invio</kbd></span></li>
+        <li><span>Segna sala OK / KO (dopo il reveal)</span><span><kbd>C</kbd> / <kbd>X</kbd></span></li>
+        <li><span>Mostra / nascondi contatore mani</span><span><kbd>M</kbd></span></li>
+        <li><span>Avvia / ferma timer 10s</span><span><kbd>T</kbd></span></li>
+        <li><span>Font Pulito / Brutal SVG</span><span><kbd>G</kbd></span></li>
+        <li><span>Schermo nero suspense</span><span><kbd>B</kbd></span></li>
+        <li><span>Riascolta jingle / riff</span><span><kbd>R</kbd></span></li>
+        <li><span>IKEA Café Jazz ON / OFF</span><span><kbd>L</kbd></span></li>
+        <li><span>Test intrusione metal a sorpresa</span><span><kbd>J</kbd></span></li>
+        <li><span>Audio generale ON / OFF</span><span><kbd>S</kbd></span></li>
+        <li><span>Schermo intero</span><span><kbd>F</kbd></span></li>
+      </ul>
+    </div>
+  </div>
+
+  <script src="./data.js"></script>
+  <script src="./audio.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

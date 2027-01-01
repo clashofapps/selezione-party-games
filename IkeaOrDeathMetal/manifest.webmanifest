@@ -1,0 +1,20 @@
+{
+  "name": "IKEA o Death Metal",
+  "short_name": "IKEA/Death",
+  "description": "Quiz dal vivo per alzata di mano, 100% offline: indovina se il nome è un mobile IKEA o una band death/black metal.",
+  "lang": "it",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0e0f12",
+  "theme_color": "#0e0f12",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

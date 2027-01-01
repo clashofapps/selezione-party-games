@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="IKEA o Death Metal">
+  <rect width="256" height="512" fill="#0058A3"/>
+  <rect x="256" width="256" height="512" fill="#0B0B0D"/>
+  <polygon points="256,0 286,0 226,512 196,512" fill="#FFDB00"/>
+  <polygon points="286,0 304,0 244,512 226,512" fill="#D11A2A"/>
+  <!-- Left: Allen key -->
+  <path d="M90 164 L168 164 L168 202 L128 202 L128 364 L90 364 Z" fill="#FFDB00" stroke="#0B0B0D" stroke-width="10" stroke-linejoin="round"/>
+  <rect x="168" y="164" width="20" height="38" fill="#FFF7C2"/>
+  <!-- Right: Metal horns / lightning emblem -->
+  <path d="M352 132 L322 258 L374 258 L342 382 L434 226 L380 226 L414 132 Z" fill="#D11A2A" stroke="#F4F1EA" stroke-width="10" stroke-linejoin="round"/>
+  <!-- Diagonal slash badge -->
+  <rect x="20" y="20" width="472" height="472" fill="none" stroke="#F4F1EA" stroke-width="12"/>
+</svg>
