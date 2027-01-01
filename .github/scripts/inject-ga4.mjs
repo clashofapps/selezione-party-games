@@ -2,9 +2,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const MEASUREMENT_ID = process.env.GA4_MEASUREMENT_ID || 'G-LQ3ZVFC5WP';
-const SITE_DIR = process.argv[2] || '_site';
+const SITE_DIR = path.resolve(process.argv[2] || '_site');
 
-const SNIPPET = `  <!-- Google tag (gtag.js) -->
+const GA4_SNIPPET = `  <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=${MEASUREMENT_ID}"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -14,24 +14,104 @@ const SNIPPET = `  <!-- Google tag (gtag.js) -->
   </script>
 `;
 
+const RETURN_BAR_SNIPPET = `<!-- PizzArcade navigation bar -->
+<style>
+  #pa-return-bar {
+    position: relative;
+    z-index: 900;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 36px;
+    padding: 6px clamp(12px, 3vw, 24px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: #090711;
+    border-bottom: 1px solid rgba(229, 184, 92, 0.35);
+    font-family: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    line-height: 1;
+  }
+  #pa-return-bar a {
+    color: #f5f1ea;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    transition: color 120ms ease;
+  }
+  #pa-return-bar a:hover {
+    color: #ffd670;
+  }
+  #pa-return-bar .pa-rb-brand {
+    color: #e5b85c;
+  }
+  #pa-return-bar .pa-rb-links {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+  }
+  #pa-return-bar .pa-rb-sep {
+    color: rgba(229, 184, 92, 0.45);
+  }
+  :fullscreen #pa-return-bar,
+  :-webkit-full-screen #pa-return-bar {
+    display: none;
+  }
+  @media (display-mode: fullscreen) {
+    #pa-return-bar {
+      display: none;
+    }
+  }
+</style>
+<nav id="pa-return-bar" aria-label="Navigazione PizzArcade">
+  <a class="pa-rb-brand" href="https://www.pizzarcade.it/">← PizzArcade</a>
+  <span class="pa-rb-links">
+    <a href="https://games.pizzarcade.it/">Games</a>
+    <span class="pa-rb-sep" aria-hidden="true">·</span>
+    <a href="https://awards.pizzarcade.it/">Awards</a>
+  </span>
+</nav>
+`;
+
 function walk(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       walk(full);
     } else if (entry.name.toLowerCase() === 'index.html') {
-      const html = fs.readFileSync(full, 'utf8');
-      if (html.includes(MEASUREMENT_ID) || html.includes('googletagmanager.com/gtag/js')) {
-        console.log(`skip (already tagged): ${full}`);
-        continue;
+      let html = fs.readFileSync(full, 'utf8');
+      const isRootHub = path.resolve(dir) === SITE_DIR;
+      let changed = false;
+
+      if (!html.includes(MEASUREMENT_ID) && !html.includes('googletagmanager.com/gtag/js')) {
+        const next = html.replace(/<\/head>/i, `${GA4_SNIPPET}</head>`);
+        if (next !== html) {
+          html = next;
+          changed = true;
+          console.log(`injected GA4 (${MEASUREMENT_ID}): ${full}`);
+        }
+      } else {
+        console.log(`skip GA4 (already tagged): ${full}`);
       }
-      const next = html.replace(/<\/head>/i, `${SNIPPET}</head>`);
-      if (next === html) {
-        console.log(`skip (no </head>): ${full}`);
-        continue;
+
+      if (!isRootHub && !html.includes('id="pa-return-bar"')) {
+        const next = html.replace(/<body\b[^>]*>/i, (match) => `${match}\n${RETURN_BAR_SNIPPET}`);
+        if (next !== html) {
+          html = next;
+          changed = true;
+          console.log(`injected PizzArcade bar: ${full}`);
+        }
       }
-      fs.writeFileSync(full, next, 'utf8');
-      console.log(`injected GA4 (${MEASUREMENT_ID}): ${full}`);
+
+      if (changed) {
+        fs.writeFileSync(full, html, 'utf8');
+      }
     }
   }
 }
