@@ -1,6 +1,6 @@
-# Games — clashofapps
+# PizzArcade Games
 
-Monorepo centrale dei **Party Games** dal vivo per alzata di mano e delle **Companion Apps** da tavolo pubblicati da **clashofapps**.
+Monorepo centrale dei **Party Games** dal vivo per alzata di mano e delle **Companion Apps** da tavolo di **PizzArcade**.
 
 - **URL Hub:** `https://games.pizzarcade.it/`
 - **Ancore sezioni:** `#party-games` · `#companion-apps`

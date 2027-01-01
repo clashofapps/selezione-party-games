@@ -1,14 +1,14 @@
 {
-  "name": "Games — clashofapps",
-  "short_name": "Games",
-  "description": "Hub dei Party Games dal vivo per alzata di mano e delle Companion Apps da tavolo pubblicati da clashofapps.",
+  "name": "PizzArcade Games",
+  "short_name": "PA Games",
+  "description": "Hub dei Party Games dal vivo per alzata di mano e delle Companion Apps da tavolo di PizzArcade.",
   "lang": "it",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#101216",
-  "theme_color": "#101216",
+  "background_color": "#090711",
+  "theme_color": "#100D1B",
   "icons": [
     {
       "src": "./icon.svg",
