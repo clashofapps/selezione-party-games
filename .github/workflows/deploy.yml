@@ -1,4 +1,4 @@
-name: Deploy su GitHub Pages
+name: Deploy Games su GitHub Pages
 
 on:
   push:
@@ -18,7 +18,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout monorepo
         uses: actions/checkout@v4
 
       - name: Setup Node.js
@@ -26,20 +26,34 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: Creolingo-companionapp/package-lock.json
 
-      - name: Installa dipendenze
+      - name: Installa dipendenze Creolingo
+        working-directory: Creolingo-companionapp
         run: npm ci
 
-      - name: Build applicazione
+      - name: Build Creolingo
+        working-directory: Creolingo-companionapp
         run: npm run build
         env:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
 
+      - name: Assembla sito GitHub Pages
+        run: |
+          rm -rf _site
+          mkdir -p _site/Creolingo-companionapp _site/FakeOrTrueNews _site/IkeaOrDeathMetal
+          cp index.html styles.css icon.svg manifest.webmanifest sw.js _site/
+          cp -r Creolingo-companionapp/dist/* _site/Creolingo-companionapp/
+          cp -r FakeOrTrueNews/* _site/FakeOrTrueNews/
+          rm -f _site/FakeOrTrueNews/.gitignore _site/FakeOrTrueNews/README.md
+          cp -r IkeaOrDeathMetal/* _site/IkeaOrDeathMetal/
+          rm -f _site/IkeaOrDeathMetal/.gitignore _site/IkeaOrDeathMetal/README.md
+
       - name: Carica artifact per GitHub Pages
         uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: _site
 
   deploy:
     environment:

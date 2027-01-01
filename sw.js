@@ -1,4 +1,4 @@
-const CACHE_NAME = 'selezione-party-games-v1';
+const CACHE_NAME = 'clashofapps-games-v1';
 const ASSETS = [
   './',
   './index.html',

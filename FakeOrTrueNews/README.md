@@ -4,8 +4,8 @@ Quiz dal vivo per **alzata di mano**, ispirato allo stile e al ritmo di **IKEA o
 
 ## Gioca online (e installala offline)
 
-- **URL GitHub Pages:** `https://clashofapps.github.io/FakeOrTrueNews/`
-- **Indice Party Games:** `https://clashofapps.github.io/selezione-party-games/`
+- **URL GitHub Pages:** `https://clashofapps.github.io/games/FakeOrTrueNews/`
+- **Hub Games:** `https://clashofapps.github.io/games/`
 - Una volta aperta la pagina una prima volta, il **Service Worker** (`sw.js`) salva tutto in cache locale: funziona anche in modalità aereo o senza Wi-Fi.
 - Su Chrome, Edge o Safari puoi anche installarla come **app PWA** nella schermata home.
 

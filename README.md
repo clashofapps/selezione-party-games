@@ -1,17 +1,42 @@
-# Selezione Party Games — clashofapps
+# Games — clashofapps
 
-Indice centrale dei quiz dal vivo per **alzata di mano** e delle web app da tavolo pubblicati da **clashofapps**.
+Monorepo centrale dei **Party Games** dal vivo per alzata di mano e delle **Companion Apps** da tavolo pubblicati da **clashofapps**.
 
-- **URL Hub:** `https://clashofapps.github.io/selezione-party-games/`
+- **URL Hub:** `https://clashofapps.github.io/games/`
+- **Ancore sezioni:** `#party-games` · `#companion-apps`
 
-## Giochi inclusi
+## Party Games
 
-1. **[IKEA o Death Metal](https://clashofapps.github.io/IkeaOrDeathMetal/)** — *Quiz dal vivo offline*: mobile svedese o band death/black metal reale? ([repo](https://github.com/clashofapps/IkeaOrDeathMetal))
-2. **[VERA o FAKE](https://clashofapps.github.io/FakeOrTrueNews/)** — *Quiz dal vivo offline*: notizia vera verificata o fake news? ([repo](https://github.com/clashofapps/FakeOrTrueNews))
-3. **[Creolingo Companion](https://clashofapps.github.io/Creolingo-companionapp/)** — *Companion app da tavolo*: lobby con QR code, gestione turni e dizionario condiviso della tribù. ([repo](https://github.com/clashofapps/Creolingo-companionapp))
+1. **[IKEA o Death Metal](https://clashofapps.github.io/games/IkeaOrDeathMetal/)** — *Quiz dal vivo offline*: mobile svedese o band death/black metal reale? ([cartella](./IkeaOrDeathMetal/))
+2. **[VERA o FAKE](https://clashofapps.github.io/games/FakeOrTrueNews/)** — *Quiz dal vivo offline*: notizia vera verificata o fake news? ([cartella](./FakeOrTrueNews/))
 
-## Caratteristiche
+## Companion Apps
+
+3. **[Creolingo Companion](https://clashofapps.github.io/games/Creolingo-companionapp/)** — *Companion app da tavolo*: lobby con QR code, gestione turni e dizionario condiviso della tribù. ([cartella](./Creolingo-companionapp/))
+
+## Struttura del monorepo
+
+Questo repository usa **un unico `.git` nella root**. Ogni nuovo gioco o companion app va aggiunto in una **nuova sottocartella top-level**, senza inizializzare altri repository Git annidati.
+
+```text
+.
+├── .github/workflows/deploy.yml   # Build e deploy unificato su GitHub Pages
+├── index.html                     # Hub (sezioni Party Games e Companion Apps)
+├── styles.css, icon.svg, sw.js    # Asset e PWA dell'hub
+├── IkeaOrDeathMetal/              # Party Game (statico + audio offline)
+├── FakeOrTrueNews/                # Party Game (statico + audio offline)
+└── Creolingo-companionapp/        # Companion App (Vite + React + TS + Supabase)
+```
+
+### Come aggiungere un nuovo progetto
+
+1. Crea una nuova sottocartella (es. `NuovoGioco/`) dentro questa root, **senza** `git init`.
+2. Aggiungi il passo di copia (o build, se usa Node/Vite) in [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml).
+3. Aggiungi una card in [`index.html`](./index.html) nella sezione `#party-games` oppure `#companion-apps` usando un link relativo (`./NuovoGioco/`).
+4. Aggiorna `CACHE_NAME` in [`sw.js`](./sw.js) se modifichi i file dell'hub.
+
+## Caratteristiche dell'hub
 
 - Zero dipendenze esterne (solo HTML, CSS, SVG inline e pochi byte di JS)
-- Scorciatoie rapide da tastiera (`1`, `2`, `3`) per lanciare subito il gioco proiettato
-- Stesso design neo-brutalista ad alto contrasto di **IKEA o Death Metal** e **VERA o FAKE**
+- Scorciatoie rapide da tastiera (`1`, `2`, `3`) per lanciare subito il gioco o l'app proiettata
+- Deploy automatico su GitHub Pages ad ogni push su `main`

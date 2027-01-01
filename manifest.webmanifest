@@ -1,7 +1,7 @@
 {
-  "name": "Selezione Party Games — clashofapps",
-  "short_name": "Party Games",
-  "description": "Indice dei quiz dal vivo per alzata di mano e web app da tavolo pubblicati da clashofapps.",
+  "name": "Games — clashofapps",
+  "short_name": "Games",
+  "description": "Hub dei Party Games dal vivo per alzata di mano e delle Companion Apps da tavolo pubblicati da clashofapps.",
   "lang": "it",
   "start_url": "./index.html",
   "scope": "./",
